@@ -25,6 +25,16 @@ function addMessage(role, text) {
   div.textContent = text;
   messagesEl.appendChild(div);
   messagesEl.scrollTop = messagesEl.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg typing';
+  div.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return div;
 }
 
 function showEmailScreen() {
@@ -73,6 +83,8 @@ continueBtn.addEventListener('click', async () => {
   await loadHistoryAndStatus();
 });
 
+const submitBtn = chatForm.querySelector('button[type="submit"]');
+
 chatForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = messageInput.value.trim();
@@ -80,10 +92,16 @@ chatForm.addEventListener('submit', async (e) => {
   messageInput.value = '';
   addMessage('user', text);
 
+  submitBtn.disabled = true;
+  const typingEl = showTyping();
+
   const res = await api('/api/chat', {
     method: 'POST',
     body: JSON.stringify({ message: text }),
   });
+
+  typingEl.remove();
+  submitBtn.disabled = false;
 
   if (!res.ok) {
     if (res.data.error === 'daily_limit_reached') {
