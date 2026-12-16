@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Dr. Nerve Mate</title>
+<link rel="stylesheet" href="style.css" />
+
+<!-- PWA: instalavel na tela de inicio (Android/Chrome e iOS/Safari) -->
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0a7a5c" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Dr Nerve Mate" />
+</head>
+<body>
+
+  <!-- Banner de instalacao (so aparece se o app ainda nao estiver instalado) -->
+  <div id="installBanner" class="install-banner hidden">
+    <span id="installText">Add Dr. Nerve Mate to your home screen for quick access.</span>
+    <button id="installBtn" class="hidden">Install</button>
+    <button id="dismissInstallBtn" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <!-- Tela de e-mail: nao verifica nada de verdade, so passa a sensacao de
+       que o app esta ligado a quem comprou. Qualquer e-mail valido passa. -->
+  <div id="emailScreen" class="screen hidden">
+    <div class="login-card">
+      <h1>Dr. Nerve Mate</h1>
+      <p class="subtitle">AI Assistant · Health · available 24/7</p>
+      <p class="login-copy">Enter the email you used for your purchase to continue.</p>
+      <input id="emailInput" type="email" placeholder="you@email.com" autocomplete="email" />
+      <button id="continueBtn">Continue</button>
+      <p id="emailMessage" class="login-message"></p>
+    </div>
+  </div>
+
+  <div id="chatScreen" class="screen hidden">
+    <header class="chat-header">
+      <div class="header-title">
+        <strong>Dr Nerve Mate</strong>
+        <span>AI Assistant · Health · available 24/7</span>
+      </div>
+      <a href="tel:911" class="emergency-btn">911</a>
+    </header>
+
+    <div class="disclaimer-banner">
+      I'm an AI assistant that answers general questions. I don't diagnose conditions or replace your doctor.
+    </div>
+
+    <div id="messages" class="messages"></div>
+
+    <div class="doctor-card">
+      <strong>When to see a doctor</strong>
+      <p>Sudden numbness, chest pain, trouble breathing, or confusion? Call 911 or seek emergency care right away.</p>
+    </div>
+
+    <div class="chips">
+      <button class="chip" data-prompt="What are common symptoms of neuropathy?">Common symptoms</button>
+      <button class="chip" data-prompt="What should I know about nutrition for nerve health?">Nutrition</button>
+      <button class="chip" data-prompt="How does sleep affect nerve pain?">Sleep</button>
+    </div>
+
+    <form id="chatForm" class="chat-input-bar">
+      <input id="messageInput" type="text" placeholder="Type your question..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+
+    <footer class="chat-footer">
+      <span id="usageLabel">Available 24/7</span> · General info only, not medical advice
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

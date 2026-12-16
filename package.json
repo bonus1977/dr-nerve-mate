@@ -1,0 +1,17 @@
+{
+  "name": "dr-nerve-mate",
+  "version": "0.2.0",
+  "description": "Dr. Nerve Mate - assistente de IA por chat para informacao geral sobre neuropatia e o Nerve Reset Protocol",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.1"
+  }
+}

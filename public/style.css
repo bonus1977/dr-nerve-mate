@@ -1,0 +1,106 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f4f6f8;
+  color: #1a1a1a;
+}
+
+.hidden { display: none !important; }
+
+.screen { min-height: 100vh; }
+
+/* Banner de instalacao do PWA */
+.install-banner {
+  display: flex; align-items: center; gap: 10px;
+  background: #0a5c43; color: #fff; font-size: 13px;
+  padding: 10px 16px; position: sticky; top: 0; z-index: 10;
+}
+.install-banner span { flex: 1; }
+.install-banner button {
+  background: #fff; color: #0a5c43; border: none; border-radius: 14px;
+  padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+#dismissInstallBtn {
+  background: transparent; color: #fff; font-size: 18px; padding: 0 4px;
+  font-weight: 400;
+}
+
+/* Tela de e-mail */
+.login-card {
+  max-width: 420px;
+  margin: 10vh auto;
+  background: #fff;
+  padding: 32px 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  text-align: center;
+}
+.login-card h1 { margin: 0 0 4px; font-size: 24px; }
+.subtitle { color: #0a7a5c; font-size: 13px; margin: 0 0 20px; }
+.login-copy { font-size: 14px; color: #444; margin-bottom: 16px; }
+#emailInput {
+  width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ccc;
+  font-size: 15px; margin-bottom: 12px;
+}
+#continueBtn {
+  width: 100%; padding: 12px; border: none; border-radius: 10px;
+  background: #0a7a5c; color: #fff; font-size: 15px; cursor: pointer;
+}
+#continueBtn:hover { background: #086248; }
+.login-message { font-size: 13px; margin-top: 12px; color: #d7263d; }
+
+/* Chat */
+.chat-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; background: #fff; border-bottom: 1px solid #e5e5e5;
+  position: sticky; top: 0; z-index: 2;
+}
+.header-title { display: flex; flex-direction: column; line-height: 1.3; }
+.header-title span { font-size: 12px; color: #0a7a5c; }
+.emergency-btn {
+  background: #d7263d; color: #fff; text-decoration: none;
+  font-weight: 700; padding: 8px 14px; border-radius: 20px; font-size: 13px;
+}
+
+.disclaimer-banner {
+  background: #eef6f3; color: #0a5c43; font-size: 12.5px;
+  padding: 10px 16px; border-bottom: 1px solid #dceee7;
+}
+
+.messages {
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  min-height: 30vh; max-height: 48vh; overflow-y: auto;
+}
+.msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.4; }
+.msg.user { align-self: flex-end; background: #0a7a5c; color: #fff; border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: #fff; border: 1px solid #e5e5e5; border-bottom-left-radius: 4px; }
+.msg.system { align-self: center; color: #888; font-size: 12.5px; }
+
+.doctor-card {
+  margin: 0 16px 12px; padding: 12px 14px; background: #fff8e6;
+  border: 1px solid #f0dfa8; border-radius: 10px; font-size: 13px;
+}
+.doctor-card strong { display: block; margin-bottom: 4px; color: #7a5a00; }
+
+.chips { display: flex; gap: 8px; padding: 0 16px 12px; flex-wrap: wrap; }
+.chip {
+  background: #fff; border: 1px solid #ccc; border-radius: 16px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer;
+}
+.chip:hover { background: #f0f0f0; }
+
+.chat-input-bar {
+  display: flex; gap: 8px; padding: 10px 16px;
+  border-top: 1px solid #e5e5e5; background: #fff;
+}
+#messageInput { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid #ccc; font-size: 14.5px; }
+.chat-input-bar button {
+  background: #0a7a5c; color: #fff; border: none; border-radius: 20px;
+  padding: 0 18px; font-size: 14px; cursor: pointer;
+}
+
+.chat-footer {
+  text-align: center; font-size: 11.5px; color: #888; padding: 8px 0 16px;
+}
