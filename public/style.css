@@ -54,11 +54,13 @@ button, input { font-family: inherit; }
   font-weight: 400;
 }
 
-/* Logo (estetoscopio) reutilizado no header e na tela de e-mail */
-.brand-logo {
-  width: 48px; height: 48px; border-radius: 14px; flex: none;
+/* Avatar (foto) reutilizado no header e na tela de e-mail */
+.brand-avatar {
+  flex: none; border-radius: 50%; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
 }
+.brand-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.header-avatar { box-shadow: 0 0 0 2px rgba(255,255,255,0.55); }
 
 /* Tela de e-mail */
 #emailScreen { align-items: center; justify-content: center; padding: 24px; }
@@ -70,8 +72,7 @@ button, input { font-family: inherit; }
   box-shadow: var(--card-shadow);
   text-align: center;
 }
-.login-card .brand-logo { background: var(--accent-soft); margin: 0 auto 14px; }
-.login-card .brand-logo svg { stroke: var(--accent); }
+.login-card .brand-avatar { width: 72px; height: 72px; margin: 0 auto 14px; }
 .login-card h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
 .subtitle { color: #17808A; font-size: 13px; font-weight: 600; margin: 0 0 18px; }
 .login-copy { font-size: 14px; color: var(--ink-soft); margin-bottom: 18px; line-height: 1.5; }
@@ -96,8 +97,7 @@ button, input { font-family: inherit; }
   border-radius: 0 0 28px 28px;
   position: sticky; top: 0; z-index: 2;
 }
-.chat-header .brand-logo { background: rgba(255,255,255,0.22); }
-.chat-header .brand-logo svg { stroke: #fff; }
+.chat-header .brand-avatar { width: 48px; height: 48px; }
 .header-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .header-title strong { font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .header-title span { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; }
