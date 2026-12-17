@@ -133,6 +133,39 @@ app.get('/api/history', requireEmail, asyncRoute(async (req, res) => {
   res.json({ messages: rows });
 }));
 
+// --- ROTA TEMPORARIA DE DIAGNOSTICO (17/12/2026) ---
+// So existe para descobrir se o travamento ao chamar o Gemini e especifico
+// da rede do Render (e nao da chave nem do nosso codigo - ja confirmamos via
+// curl direto do computador do Sings que a chave funciona e responde rapido).
+// Faz uma unica chamada simples e direta ao Gemini, SEM passar pelo
+// llm.js (sem retry, sem thinkingConfig), com timeout curto, e devolve
+// quanto tempo levou e o que aconteceu. Protegida por um parametro simples
+// (?secret=) so pra nao ficar aberta para qualquer um gastar cota da chave.
+// REMOVER esta rota depois que o diagnostico terminar.
+app.get('/api/debug/gemini-ping', asyncRoute(async (req, res) => {
+  if (req.query.secret !== (process.env.DEBUG_SECRET || 'dr-nerve-debug-2026')) {
+    return res.status(404).end();
+  }
+  const apiKey = process.env.LLM_API_KEY;
+  const model = process.env.LLM_MODEL || 'gemini-3.8-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const started = Date.now();
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'oi' }] }] }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const elapsedMs = Date.now() - started;
+    const bodyText = await r.text().catch(() => '(falha ao ler corpo)');
+    res.json({ ok: r.ok, status: r.status, elapsedMs, bodyPreview: bodyText.slice(0, 300) });
+  } catch (err) {
+    const elapsedMs = Date.now() - started;
+    res.json({ ok: false, status: 0, elapsedMs, error: `${err.name}: ${err.message}` });
+  }
+}));
+
 // --- Enviar mensagem no chat ---
 app.post('/api/chat', chatLimiter, requireEmail, asyncRoute(async (req, res) => {
   const { message } = req.body || {};
