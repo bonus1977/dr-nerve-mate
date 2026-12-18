@@ -54,7 +54,6 @@ async function loadHistoryAndStatus() {
   }
 
   showChatScreen();
-  usageLabel.textContent = `${me.data.remainingToday}/${me.data.dailyLimit} messages left today`;
 
   const hist = await api('/api/history');
   if (hist.ok) {
@@ -117,7 +116,6 @@ chatForm.addEventListener('submit', async (e) => {
   }
 
   addMessage('assistant', res.data.reply);
-  usageLabel.textContent = `${res.data.remainingToday} messages left today`;
 });
 
 document.querySelectorAll('.chip').forEach((chip) => {
