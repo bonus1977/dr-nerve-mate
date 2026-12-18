@@ -96,11 +96,21 @@ const emailLimiter = rateLimit({
 // --- Gate de e-mail: NAO e verificacao de compra de verdade (nao confere
 // se o e-mail existe nem se foi o usado na compra). E so uma etapa para o
 // app nao parecer "livre para qualquer um" - ver nota em lib/identity.js. ---
+// AVISO DE INCERTEZA / DECISAO DE PRODUTO (17/12/2026): a partir daqui, o
+// "dono" do historico e do uso diario passa a ser o E-MAIL (req.email), nao
+// mais o cookie do dispositivo (req.deviceId). Isso e proposital: permite
+// que a pessoa recupere o historico mesmo limpando cookies ou trocando de
+// aparelho, so digitando o mesmo e-mail de novo. Como nao ha senha, isso
+// tambem significa que qualquer pessoa que souber esse e-mail acessa o
+// mesmo historico - e o mesmo nivel de "seguranca" que o gate de e-mail ja
+// tinha, so que agora tambem vale para o historico, nao so para liberar o
+// chat.
 const requireEmail = asyncRoute(async (req, res, next) => {
   const email = await identity.getDeviceEmail(req.deviceId);
   if (!email) {
     return res.status(403).json({ error: 'email_required' });
   }
+  req.email = email;
   next();
 });
 
@@ -116,19 +126,24 @@ app.post('/api/claim-email', emailLimiter, asyncRoute(async (req, res) => {
 
 // --- Status (uso diario restante, e se o e-mail ja foi informado) ---
 app.get('/api/me', asyncRoute(async (req, res) => {
+  const email = await identity.getDeviceEmail(req.deviceId);
+  // Antes de ter e-mail, nao ha historico/uso para mostrar ainda (o cookie
+  // sozinho nao e mais a chave de nada) - usedToday fica 0 nesse caso.
+  const ownerKey = email || null;
   res.json({
-    hasEmail: Boolean(await identity.getDeviceEmail(req.deviceId)),
+    hasEmail: Boolean(email),
     dailyLimit: usage.DAILY_LIMIT,
-    usedToday: await usage.getUsage(req.deviceId),
-    remainingToday: await usage.remaining(req.deviceId),
+    usedToday: ownerKey ? await usage.getUsage(ownerKey) : 0,
+    remainingToday: ownerKey ? await usage.remaining(ownerKey) : usage.DAILY_LIMIT,
   });
 }));
 
-// --- Historico de conversa ---
+// --- Historico de conversa (chave: e-mail, nao o cookie - ver aviso acima
+// de requireEmail) ---
 app.get('/api/history', requireEmail, asyncRoute(async (req, res) => {
   const rows = await db.all(
     'SELECT role, content, created_at FROM messages WHERE device_id = ? ORDER BY id ASC',
-    [req.deviceId],
+    [req.email],
   );
   res.json({ messages: rows });
 }));
@@ -143,7 +158,7 @@ app.post('/api/chat', chatLimiter, requireEmail, asyncRoute(async (req, res) => 
     return res.status(413).json({ error: 'message_too_long', maxLength: MAX_MESSAGE_LENGTH });
   }
 
-  if (!(await usage.canSendMessage(req.deviceId))) {
+  if (!(await usage.canSendMessage(req.email))) {
     return res.status(429).json({
       error: 'daily_limit_reached',
       dailyLimit: usage.DAILY_LIMIT,
@@ -152,7 +167,7 @@ app.post('/api/chat', chatLimiter, requireEmail, asyncRoute(async (req, res) => 
 
   const history = await db.all(
     'SELECT role, content FROM messages WHERE device_id = ? ORDER BY id ASC',
-    [req.deviceId],
+    [req.email],
   );
 
   const contextBlock = knowledge.buildContextBlock(message);
@@ -172,14 +187,14 @@ app.post('/api/chat', chatLimiter, requireEmail, asyncRoute(async (req, res) => 
   }
 
   const nowIso = new Date().toISOString();
-  await db.run('INSERT INTO messages (device_id, role, content, created_at) VALUES (?, ?, ?, ?)', [req.deviceId, 'user', message, nowIso]);
-  await db.run('INSERT INTO messages (device_id, role, content, created_at) VALUES (?, ?, ?, ?)', [req.deviceId, 'assistant', reply, nowIso]);
+  await db.run('INSERT INTO messages (device_id, role, content, created_at) VALUES (?, ?, ?, ?)', [req.email, 'user', message, nowIso]);
+  await db.run('INSERT INTO messages (device_id, role, content, created_at) VALUES (?, ?, ?, ?)', [req.email, 'assistant', reply, nowIso]);
 
-  await usage.recordMessage(req.deviceId);
+  await usage.recordMessage(req.email);
 
   res.json({
     reply,
-    remainingToday: await usage.remaining(req.deviceId),
+    remainingToday: await usage.remaining(req.email),
   });
 }));
 
